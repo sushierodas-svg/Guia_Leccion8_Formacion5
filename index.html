@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía Interactiva: La Democracia - Colegio Escolaris</title>
+    <!-- Tailwind CSS for layout and utilities -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        // Configuración de la paleta de colores Escolaris en Tailwind
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'esc-naranja': '#db6015',
+                        'esc-amarillo': '#f7be00',
+                        'esc-azul': '#244b5a',
+                        'esc-rojo': '#993921',
+                        'esc-fondo': '#f0f8ff',
+                        'esc-blanco': '#ffffff'
+                    },
+                    fontFamily: {
+                        sans: ['Segoe UI', 'Tahoma', 'Geneva', 'Verdana', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Estilos personalizados y transiciones */
+        body {
+            background-color: #f0f8ff; /* esc-fondo */
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .presentation-container {
+            position: relative;
+            width: 100%;
+            max-width: 900px;
+            height: 90vh;
+            max-height: 650px;
+            background-color: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(36, 75, 90, 0.15);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .slide {
+            display: none;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+            padding: 2.5rem 4rem;
+            animation: fadeIn 0.4s ease-in-out forwards;
+            overflow-y: auto;
+        }
+
+        .slide.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Controles de Navegación */
+        .nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: #f7be00; /* esc-amarillo */
+            color: #244b5a; /* esc-azul */
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            z-index: 50;
+            transition: all 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .nav-btn:hover {
+            background-color: #db6015; /* esc-naranja */
+            color: white;
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .nav-btn:active {
+            transform: translateY(-50%) scale(0.95);
+        }
+
+        .nav-btn.disabled {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #prevBtn { left: 15px; }
+        #nextBtn { right: 15px; }
+
+        /* Estilos móviles */
+        @media (max-width: 640px) {
+            .slide { padding: 2rem 1.5rem; }
+            .nav-btn { width: 40px; height: 40px; font-size: 1.2rem; }
+            #prevBtn { left: 5px; }
+            #nextBtn { right: 5px; }
+        }
+
+        /* Utilidades UI interactivas */
+        .btn-option {
+            transition: all 0.2s;
+            border: 2px solid #244b5a;
+        }
+        .btn-option:hover {
+            background-color: #f0f8ff;
+        }
+        .btn-option.correct {
+            background-color: #10b981;
+            border-color: #059669;
+            color: white;
+        }
+        .btn-option.incorrect {
+            background-color: #ef4444;
+            border-color: #b91c1c;
+            color: white;
+        }
+
+        .interactive-spot {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background-color: #db6015;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 0 4px rgba(219, 96, 21, 0.3);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(219, 96, 21, 0.5); }
+            70% { box-shadow: 0 0 0 10px rgba(219, 96, 21, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(219, 96, 21, 0); }
+        }
+
+        /* Encabezado fijo de lección */
+        .lesson-header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: linear-gradient(to right, #db6015, #f7be00, #244b5a);
+        }
+        
+        .progress-indicator {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 5px;
+        }
+        
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #cbd5e1;
+            transition: background-color 0.3s;
+        }
+        .dot.active {
+            background-color: #db6015;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Contenedor Principal del Libro Digital -->
+    <div class="presentation-container">
+        <div class="lesson-header"></div>
+        
+        <!-- Flechas de navegación -->
+        <button id="prevBtn" class="nav-btn disabled" onclick="changeSlide(-1)" aria-label="Anterior">
+            <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <button id="nextBtn" class="nav-btn" onclick="changeSlide(1)" aria-label="Siguiente">
+            <i class="fa-solid fa-chevron-right"></i>
+        </button>
+
+        <!-- Indicador de progreso -->
+        <div class="progress-indicator" id="progressDots"></div>
+
+        <!-- ================= DIAPOSITIVAS ================= -->
+
+        <!-- 1. Portada motivadora -->
+        <div class="slide active" id="slide-1">
+            <div class="flex-1 flex flex-col justify-center items-center text-center">
+                <div class="bg-esc-amarillo/20 p-6 rounded-full mb-6">
+                    <i class="fa-solid fa-users text-6xl text-esc-naranja"></i>
+                </div>
+                <h3 class="text-esc-naranja font-bold tracking-widest uppercase text-sm mb-2">Colegio Escolaris • Formación Ciudadana • 5° Primaria</h3>
+                <h1 class="text-4xl md:text-5xl font-bold text-esc-azul mb-4">La Democracia</h1>
+                <h2 class="text-xl text-gray-600 mb-8">Lección 8</h2>
+                <div class="bg-esc-fondo p-4 rounded-xl border border-blue-100 max-w-md">
+                    <p class="text-esc-azul font-medium">¡Hola! Hoy descubriremos cómo nuestra voz y nuestras decisiones ayudan a construir un mundo mejor. ¿Estás listo?</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Objetivos de aprendizaje -->
+        <div class="slide" id="slide-2">
+            <h2 class="text-3xl font-bold text-esc-azul border-b-2 border-esc-amarillo pb-2 mb-8">Nuestra misión de hoy</h2>
+            <div class="flex flex-col gap-6 flex-1 justify-center max-w-2xl mx-auto">
+                <div class="flex items-start gap-4 bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                    <div class="bg-esc-naranja text-white w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 text-xl font-bold">1</div>
+                    <div>
+                        <h3 class="text-xl font-bold text-esc-azul">Comprender</h3>
+                        <p class="text-gray-600">Entenderemos qué significa la palabra "democracia" y por qué es importante.</p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-4 bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                    <div class="bg-esc-naranja text-white w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 text-xl font-bold">2</div>
+                    <div>
+                        <h3 class="text-xl font-bold text-esc-azul">Identificar</h3>
+                        <p class="text-gray-600">Aprenderemos cómo participamos en la democracia todos los días, incluso en la escuela virtual.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Activación de conocimientos previos -->
+        <div class="slide" id="slide-3">
+            <h2 class="text-3xl font-bold text-esc-azul border-b-2 border-esc-amarillo pb-2 mb-8">Antes de empezar...</h2>
+            <div class="flex flex-col items-center justify-center flex-1 text-center">
+                <i class="fa-regular fa-face-thinking text-7xl text-esc-amarillo mb-6"></i>
+                <div class="bg-esc-fondo p-6 rounded-2xl max-w-xl shadow-sm">
+                    <p class="text-2xl text-esc-azul font-bold mb-4">Piensa un momento:</p>
+                    <p class="text-lg text-gray-700">¿Alguna vez has tenido que elegir junto a tu familia qué película ver o qué comer el fin de semana?</p>
+                    <p class="text-lg text-gray-700 mt-4">¿Cómo deciden cuando todos quieren algo distinto?</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Palabras clave -->
+        <div class="slide" id="slide-4">
+            <h2 class="text-3xl font-bold text-esc-azul border-b-2 border-esc-amarillo pb-2 mb-8">Palabras Mágicas</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 flex-1 items-center">
+                <div class="bg-white border-2 border-esc-fondo p-6 rounded-xl text-center shadow-sm">
+                    <i class="fa-solid fa-landmark text-4xl text-esc-azul mb-4"></i>
+                    <h3 class="text-xl font-bold text-esc-naranja mb-2">Democracia</h3>
+                    <p class="text-gray-600 text-sm">Forma de gobierno donde el poder lo tiene el pueblo.</p>
+                </div>
+                <div class="bg-white border-2 border-esc-fondo p-6 rounded-xl text-center shadow-sm">
+                    <i class="fa-solid fa-person-booth text-4xl text-esc-azul mb-4"></i>
+                    <h3 class="text-xl font-bold text-esc-naranja mb-2">Voto</h3>
+                    <p class="text-gray-600 text-sm">Forma de expresar nuestra opinión o elección libremente.</p>
+                </div>
+                <div class="bg-white border-2 border-esc-fondo p-6 rounded-xl text-center shadow-sm">
+                    <i class="fa-solid fa-user-graduate text-4xl text-esc-azul mb-4"></i>
+                    <h3 class="text-xl font-bold text-esc-naranja mb-2">Ciudadano</h3>
+                    <p class="text-gray-600 text-sm">Persona que pertenece a un país y tiene derechos y deberes.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. Contenido principal 1 -->
+        <div class="slide" id="slide-5">
+            <h2 class="text-3xl font-bold text-esc-azul border-b-2 border-esc-amarillo pb-2 mb-6">¿Qué es la Democracia?</h2>
+            <div class="flex flex-col md:flex-row gap-8 items-center flex-1">
+                <div class="flex-1 text-lg text-gray-700 space-y-4">
+                    <p>La palabra <strong>democracia</strong> viene de la antigua Grecia.</p>
+                    <p>Significa <span class="text-esc-naranja font-bold">"el poder del pueblo"</span> (Demos = pueblo, Kratos = poder).</p>
+                    <p>Es un sistema donde las decisiones importantes no las toma una sola persona (como un rey), sino que se toman escuchando la voz de todos los ciudadanos.</p>
+                </div>
+                <div class="flex-1 w-full flex justify-center">
+                    <div class="bg-esc-amarillo/20 p-8 rounded-full">
+                        <i class="fa-solid fa-hands-holding-circle text-8xl text-esc-azul"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. Contenido principal 2 -->
+        <div class="slide" id="slide-6">
+            <h2 class="text-3xl font-bold text-esc-azul border-b-2 border-esc-amarillo pb-2 mb-6">¿Cómo funciona?</h2>
+            <div class="flex-1 flex flex-col justify-center gap-6">
+                <div class="bg-white p-5 rounded-lg border-l-4 border-esc-naranja shadow-sm">
+                    <h3 class="text-xl font-bold text-esc-azul mb-2"><i class="fa-solid fa-check-to-slot mr-2"></i> Elegimos representantes</h3>
+                    <p class="text-gray-600">Como no podemos reunir a todo el país en un solo salón, votamos por personas (como el presidente o alcaldes) para que tomen decisiones en nuestro nombre.</p>
+                </div>
+                <div class="bg-white p-5 rounded-lg border-l-4 border-esc-amarillo shadow-sm">
+                    <h3 class="text-xl font-bold text-esc-azul mb-2"><i class="fa-solid fa-scale-balanced mr-2"></i> Leyes para todos</h3>
+                    <p class="text-gray-600">En una democracia, las leyes aplican para todos por igual, sin importar quién seas. Esto garantiza la justicia.</p>
+                </div>
+                <div class="bg-white p-5 rounded-lg border-l-4 border-esc-rojo shadow-sm">
+                    <h3 class="text-xl font-bold text-esc-azul mb-2"><i class="fa-solid fa-hand-paper mr-2"></i> Participación</h3>
+                    <p class="text-gray-600">No solo se trata de votar. Es opinar, respetar a los demás y proponer soluciones a los problemas de la comunidad escolar o de tu ciudad.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 7. Exploración visual -->
+        <div class="slide" id="slide-7">
+            <h2 class="text-3xl font-bold text-esc-azul border-b-2 border-esc-amarillo pb-2 mb-4">Explora la Democracia</h2>
+            <p class="text-center text-gray-600 mb-4">Haz clic en los puntos naranjas para descubrir acciones democráticas.</p>
+            
+            <div class="relative flex-1 w-full bg-esc-fondo rounded-xl border-2 border-blue-100 overflow-hidden flex items-center justify-center">
+                <!-- Escena Simulada -->
+                <div class="w-full h-full max-h-80 bg-blue-50 relative flex justify-center items-end pb-10">
+                    <i class="fa-solid fa-school text-9xl text-gray-300"></i>
+                    
+                    <!-- Puntos interactivos -->
+                    <div class="interactive-spot" style="top: 20%; left: 30%;" onclick="showTooltip('t1')"></div>
+                    <div class="interactive-spot" style="top: 50%; left: 70%;" onclick="showTooltip('t2')"></div>
+                    <div class="interactive-spot" style="top: 70%; left: 40%;" onclick="showTooltip('t3')"></div>
+
+                    <!-- Tooltips (ocultos por defecto) -->
+                    <div id="t1" class="absolute top-[5%] left-[10%] w-48 bg-white p-3 rounded-lg shadow-lg border border-esc-amarillo hidden z-10">
+                        <p class="text-sm text-esc-azul font-bold"><i class="fa-solid fa-users mr-1"></i> Asamblea de Clase</p>
+                        <p class="text-xs text-gray-600">Los estudiantes dialogan para crear las normas de convivencia.</p>
+                        <button onclick="closeTooltip('t1')" class="mt-2 text-xs text-esc-naranja underline">Cerrar</button>
+                    </div>
+                    
+                    <div id="t2" class="absolute top-[30%] left-[55%] w-48 bg-white p-3 rounded-lg shadow-lg border border-esc-naranja hidden z-10">
+                        <p class="text-sm text-esc-azul font-bold"><i class="fa-solid fa-box-archive mr-1"></i> Urna de Votación</p>
+                        <p class="text-xs text-gray-600">El lugar secreto donde depositamos nuestro voto libre.</p>
+                        <button onclick="closeTooltip('t2')" class="mt-2 text-xs text-esc-naranja underline">Cerrar</button>
+                    </div>
+
+                    <div id="t3" class="absolute top-[85%] left-[25%] w-48 bg-white p-3 rounded-lg shadow-lg border border-esc-rojo hidden z-10">
+                        <p class="text-sm text-esc-azul font-bold"><i class="fa-solid fa-handshake mr-1"></i> Acuerdo Justo</p>
+                        <p class="text-xs text-gray-600">Resolver problemas hablando y llegando a un consenso.</p>
+                        <button onclick="closeTooltip('t3')" class="mt-2 text-xs text-esc-naranja underline">Cerrar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 8. Actividad de comprensión -->
+        <div class="slide" id="slide-8">
+            <h2 class="text-3xl font-bold text-esc-azul border-b-2 border-esc-amarillo pb-2 mb-6">Ponte a prueba</h2>
+            <div class="flex-1 flex flex-col items-center">
+                <div class="bg-white p-6 rounded-xl shadow-md w-full max-w-lg">
+                    <p class="text-xl font-bold text-esc-azul mb-6 text-center">Según lo que vimos, ¿quién tiene el poder principal en una democracia?</p>
+                    
+                    <div class="space-y-4 w-full" id="q1-options">
+                        <button class="btn-option w-full p-4 rounded-lg text-left font-medium text-gray-700 flex items-center justify-between" 
+                                onclick="checkAnswer(this, false, 'fb-1', 'En la democracia no gobierna una sola persona. ¡Inténtalo de nuevo!')">
+                            A) El presidente y sus amigos.
+                            <i class="fa-solid fa-circle text-gray-300"></i>
+                        </button>
+                        <button class="btn-option w-full p-4 rounded-lg text-left font-medium text-gray-700 flex items-center justify-between" 
+                                onclick="checkAnswer(this, true, 'fb-1', '¡Correcto! Democracia significa literalmente el poder del pueblo.')">
+                            B) El pueblo (los ciudadanos).
+                            <i class="fa-solid fa-circle text-gray-300"></i>
+                        </button>
+                        <button class="btn-option w-full p-4 rounded-lg text-left font-medium text-gray-700 flex items-center justify-between" 
+                                onclick="checkAnswer(this, false, 'fb-1', 'La riqueza no da el poder en una democracia. ¡Piensa de nuevo!')">
+                            C) Las personas más ricas.
+                            <i class="fa-solid fa-circle text-gray-300"></i>
+                        </button>
+                    </div>
+
+                    <!-- Caja de retroalimentación -->
+                    <div id="fb-1" class="hidden mt-6 p-4 rounded-lg text-center font-medium animate-[fadeIn_0.3s]"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 9. Juego educativo -->
+        <div class="slide" id="slide-9">
+            <h2 class="text-3xl font-bold text-esc-azul border-b-2 border-esc-amarillo pb-2 mb-6">Clasificador Democrático</h2>
+            <div class="flex-1 flex flex-col items-center">
+                <p class="mb-4 text-gray-600 text-center">Lee la acción y decide si es una actitud democrática o no. ¡Puedes reintentar si te equivocas!</p>
+                
+                <div class="bg-esc-fondo p-8 rounded-xl border border-blue-200 w-full max-w-xl text-center relative shadow-inner">
+                    <h3 id="game-text" class="text-2xl font-bold text-esc-azul mb-8">"Elegir el tema del proyecto escolar realizando una votación en clase."</h3>
+                    
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                        <button class="flex-1 bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-6 rounded-full shadow-md transition-all"
+                                onclick="playGame(true)">
+                            <i class="fa-solid fa-thumbs-up mr-2"></i> Es Democrático
+                        </button>
+                        <button class="flex-1 bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-6 rounded-full shadow-md transition-all"
+                                onclick="playGame(false)">
+                            <i class="fa-solid fa-thumbs-down mr-2"></i> No es Democrático
+                        </button>
+                    </div>
+
+                    <div id="game-feedback" class="hidden mt-6 p-4 rounded-lg text-center font-bold"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 10. Aplicación práctica -->
+        <div class="slide" id="slide-10">
+            <h2 class="text-3xl font-bold text-esc-azul border-b-2 border-esc-amarillo pb-2 mb-6">Tu turno de decidir</h2>
+            <div class="flex-1 flex flex-col gap-6">
+                <div class="bg-white p-6 rounded-xl shadow-md border-t-4 border-esc-naranja">
+                    <h3 class="text-xl font-bold text-esc-azul mb-2"><i class="fa-solid fa-laptop-code mr-2 text-esc-naranja"></i> Situación en Escolaris:</h3>
+                    <p class="text-gray-700">En tu aula virtual, el maestro dice que tienen tiempo libre el viernes y propone tres juegos online diferentes. Los 20 alumnos empiezan a hablar al mismo tiempo queriendo jugar cosas distintas. Hay un caos.</p>
+                </div>
+                
+                <p class="font-bold text-esc-azul text-lg">¿Cuál es la solución más democrática?</p>
+                
+                <div class="space-y-3">
+                    <button class="btn-option w-full p-4 rounded-lg text-left text-gray-700 bg-white shadow-sm"
+                            onclick="checkAnswer(this, false, 'fb-app', 'Esto no es justo para los demás. La democracia busca el bien común. ¡Intenta otra!')">
+                        A) El alumno que grite más fuerte elige el juego.
+                    </button>
+                    <button class="btn-option w-full p-4 rounded-lg text-left text-gray-700 bg-white shadow-sm"
+                            onclick="checkAnswer(this, true, 'fb-app', '¡Excelente! Votar en silencio garantiza que todos den su opinión y se respeta la decisión de la mayoría.')">
+                        B) El maestro crea una encuesta en Canvas y todos votan en silencio.
+                    </button>
+                    <button class="btn-option w-full p-4 rounded-lg text-left text-gray-700 bg-white shadow-sm"
+                            onclick="checkAnswer(this, false, 'fb-app', 'Aunque es más tranquilo, los alumnos pierden su derecho a participar. ¡Busca otra opción!')">
+                        C) El maestro elige el juego para evitar problemas.
+                    </button>
+                </div>
+                
+                <div id="fb-app" class="hidden p-4 rounded-lg text-center font-medium mt-2"></div>
+            </div>
+        </div>
+
+        <!-- 11. Repaso final -->
+        <div class="slide" id="slide-11">
+            <h2 class="text-3xl font-bold text-esc-azul border-b-2 border-esc-amarillo pb-2 mb-4">Repaso Final</h2>
+            <p class="text-gray-600 mb-6">Indica si las siguientes afirmaciones son Verdaderas o Falsas.</p>
+            
+            <div class="flex-1 overflow-y-auto pr-2 space-y-6">
+                <!-- Pregunta 1 -->
+                <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100">
+                    <p class="font-bold text-esc-azul mb-3">1. La palabra democracia significa "gobierno de los reyes".</p>
+                    <div class="flex gap-2">
+                        <button class="btn-option flex-1 py-2 rounded font-medium" onclick="checkAnswer(this, false, 'fb-r1', '¡Reintenta! Significa el poder del pueblo.')">Verdadero</button>
+                        <button class="btn-option flex-1 py-2 rounded font-medium" onclick="checkAnswer(this, true, 'fb-r1', '¡Correcto! Democracia es el poder del pueblo.')">Falso</button>
+                    </div>
+                    <div id="fb-r1" class="hidden mt-2 p-2 text-sm text-center rounded"></div>
+                </div>
+
+                <!-- Pregunta 2 -->
+                <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100">
+                    <p class="font-bold text-esc-azul mb-3">2. El voto debe ser secreto y libre.</p>
+                    <div class="flex gap-2">
+                        <button class="btn-option flex-1 py-2 rounded font-medium" onclick="checkAnswer(this, true, 'fb-r2', '¡Correcto! Nadie debe obligarte a votar por alguien.')">Verdadero</button>
+                        <button class="btn-option flex-1 py-2 rounded font-medium" onclick="checkAnswer(this, false, 'fb-r2', '¡Incorrecto! El voto sí debe ser libre y secreto para evitar presiones.')">Falso</button>
+                    </div>
+                    <div id="fb-r2" class="hidden mt-2 p-2 text-sm text-center rounded"></div>
+                </div>
+
+                <!-- Pregunta 3 -->
+                <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100">
+                    <p class="font-bold text-esc-azul mb-3">3. Los niños pueden practicar la democracia en su escuela y hogar.</p>
+                    <div class="flex gap-2">
+                        <button class="btn-option flex-1 py-2 rounded font-medium" onclick="checkAnswer(this, true, 'fb-r3', '¡Totalmente cierto! Cuando opinas y llegas a acuerdos, haces democracia.')">Verdadero</button>
+                        <button class="btn-option flex-1 py-2 rounded font-medium" onclick="checkAnswer(this, false, 'fb-r3', '¡Piénsalo bien! La democracia no es solo para adultos.')">Falso</button>
+                    </div>
+                    <div id="fb-r3" class="hidden mt-2 p-2 text-sm text-center rounded"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 12. Metacognición -->
+        <div class="slide" id="slide-12">
+            <h2 class="text-3xl font-bold text-esc-azul border-b-2 border-esc-amarillo pb-2 mb-6">Momento de reflexión</h2>
+            <div class="flex-1 flex flex-col justify-center items-center">
+                <i class="fa-solid fa-lightbulb text-6xl text-esc-amarillo mb-6"></i>
+                <div class="bg-white p-6 rounded-xl shadow-md w-full border border-blue-50">
+                    <h3 class="text-xl font-bold text-esc-naranja mb-4">¿Qué aprendí hoy?</h3>
+                    <p class="text-gray-700 mb-4">Haz clic en la frase con la que te sientas más identificado al terminar esta lección:</p>
+                    
+                    <div class="space-y-3">
+                        <button class="w-full text-left p-4 rounded border-2 border-gray-200 hover:border-esc-naranja focus:bg-esc-fondo focus:border-esc-naranja transition-all text-gray-700" onclick="showReflectionMeta()">
+                            "Aprendí que mi opinión cuenta y que debo escuchar a los demás."
+                        </button>
+                        <button class="w-full text-left p-4 rounded border-2 border-gray-200 hover:border-esc-naranja focus:bg-esc-fondo focus:border-esc-naranja transition-all text-gray-700" onclick="showReflectionMeta()">
+                            "Me di cuenta que la votación es la forma más justa de decidir en grupo."
+                        </button>
+                        <button class="w-full text-left p-4 rounded border-2 border-gray-200 hover:border-esc-naranja focus:bg-esc-fondo focus:border-esc-naranja transition-all text-gray-700" onclick="showReflectionMeta()">
+                            "Entendí que todos somos ciudadanos y tenemos responsabilidades."
+                        </button>
+                    </div>
+                    <div id="meta-feedback" class="hidden mt-4 text-center font-bold text-esc-azul bg-green-100 p-3 rounded">
+                        ¡Excelente reflexión! Guardando en tu bitácora mental... <i class="fa-solid fa-check ml-2"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 13. Cierre y reconocimiento -->
+        <div class="slide" id="slide-13">
+            <div class="flex-1 flex flex-col justify-center items-center text-center">
+                <div class="relative mb-8">
+                    <i class="fa-solid fa-certificate text-9xl text-esc-amarillo"></i>
+                    <i class="fa-solid fa-star text-4xl text-white absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2"></i>
+                </div>
+                <h1 class="text-4xl font-bold text-esc-azul mb-4">¡Felicidades!</h1>
+                <p class="text-xl text-gray-700 max-w-md mb-8">Has completado la lección sobre la Democracia.</p>
+                <div class="bg-esc-naranja text-white p-4 rounded-xl shadow-lg inline-block">
+                    <p class="font-bold text-lg"><i class="fa-solid fa-medal mr-2"></i> Nuevo Logro Obtenido:</p>
+                    <p>Ciudadano Participativo de Escolaris</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Script de Interactividad y Navegación -->
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const progressContainer = document.getElementById('progressDots');
+
+        // Generar puntos de progreso
+        slides.forEach((_, index) => {
+            const dot = document.createElement('div');
+            dot.classList.add('dot');
+            if (index === 0) dot.classList.add('active');
+            progressContainer.appendChild(dot);
+        });
+        const dots = document.querySelectorAll('.dot');
+
+        function updateNavigation() {
+            // Ocultar/Mostrar flechas en límites
+            if (currentSlide === 0) {
+                prevBtn.classList.add('disabled');
+            } else {
+                prevBtn.classList.remove('disabled');
+            }
+
+            if (currentSlide === slides.length - 1) {
+                nextBtn.classList.add('disabled');
+            } else {
+                nextBtn.classList.remove('disabled');
+            }
+
+            // Actualizar puntos
+            dots.forEach((dot, index) => {
+                if (index === currentSlide) {
+                    dot.classList.add('active');
+                } else {
+                    dot.classList.remove('active');
+                }
+            });
+        }
+
+        function changeSlide(direction) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide += direction;
+            
+            // Seguridad de límites
+            if (currentSlide < 0) currentSlide = 0;
+            if (currentSlide >= slides.length) currentSlide = slides.length - 1;
+            
+            slides[currentSlide].classList.add('active');
+            updateNavigation();
+        }
+
+        // --- Funciones para actividades interactivas ---
+
+        // Función general de Opción Múltiple
+        function checkAnswer(btnElement, isCorrect, feedbackId, message) {
+            const container = btnElement.parentElement;
+            const buttons = container.querySelectorAll('.btn-option');
+            const feedbackEl = document.getElementById(feedbackId);
+
+            // Resetear todos los botones de ese grupo
+            buttons.forEach(btn => {
+                btn.classList.remove('correct', 'incorrect');
+                const icon = btn.querySelector('i.fa-circle, i.fa-check-circle, i.fa-times-circle');
+                if(icon) {
+                    icon.className = 'fa-solid fa-circle text-gray-300';
+                }
+            });
+
+            // Aplicar estilo al seleccionado
+            feedbackEl.classList.remove('hidden', 'bg-green-100', 'text-green-800', 'bg-red-100', 'text-red-800');
+            
+            const icon = btnElement.querySelector('i');
+
+            if (isCorrect) {
+                btnElement.classList.add('correct');
+                if(icon) icon.className = 'fa-solid fa-check-circle text-white';
+                feedbackEl.classList.add('bg-green-100', 'text-green-800');
+            } else {
+                btnElement.classList.add('incorrect');
+                if(icon) icon.className = 'fa-solid fa-times-circle text-white';
+                feedbackEl.classList.add('bg-red-100', 'text-red-800');
+            }
+
+            feedbackEl.innerHTML = isCorrect ? 
+                `<i class="fa-solid fa-check-circle mr-2"></i> ${message}` : 
+                `<i class="fa-solid fa-rotate-right mr-2"></i> ${message}`;
+        }
+
+        // Funciones Tooltips (Exploración Visual)
+        function showTooltip(id) {
+            // Ocultar otros
+            document.querySelectorAll('[id^="t"]').forEach(el => {
+                if(el.id !== 'game-text' && el.id.length <= 2) el.classList.add('hidden');
+            });
+            document.getElementById(id).classList.remove('hidden');
+        }
+        function closeTooltip(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        // Variables Juego Clasificador
+        const gameScenarios = [
+            { text: '"Elegir el tema del proyecto escolar realizando una votación en clase."', isDemoc: true },
+            { text: '"Obligar a tu compañero a jugar lo que tú quieres porque eres más alto."', isDemoc: false },
+            { text: '"Levantar la mano para pedir la palabra y escuchar a los demás con respeto."', isDemoc: true }
+        ];
+        let currentGameIndex = 0;
+
+        function playGame(userChoice) {
+            const currentScenario = gameScenarios[currentGameIndex];
+            const feedbackEl = document.getElementById('game-feedback');
+            const textEl = document.getElementById('game-text');
+            
+            feedbackEl.classList.remove('hidden', 'bg-green-100', 'text-green-800', 'bg-red-100', 'text-red-800');
+
+            if (userChoice === currentScenario.isDemoc) {
+                feedbackEl.classList.add('bg-green-100', 'text-green-800');
+                feedbackEl.innerHTML = `<i class="fa-solid fa-star text-yellow-500 mr-2"></i> ¡Correcto! Es una excelente respuesta.`;
+                
+                // Avanzar al siguiente después de un momento si hay más
+                setTimeout(() => {
+                    currentGameIndex++;
+                    if (currentGameIndex < gameScenarios.length) {
+                        textEl.innerText = gameScenarios[currentGameIndex].text;
+                        feedbackEl.classList.add('hidden');
+                    } else {
+                        textEl.innerText = "¡Completaste todas las situaciones! Eres un experto demócrata.";
+                        textEl.classList.add('text-green-600');
+                        feedbackEl.innerHTML = "Juego terminado. ¡Sigue adelante!";
+                    }
+                }, 2000);
+            } else {
+                feedbackEl.classList.add('bg-red-100', 'text-red-800');
+                feedbackEl.innerHTML = `<i class="fa-solid fa-rotate-right mr-2"></i> Ups... Piénsalo bien. ¿Eso respeta a todos? ¡Inténtalo de nuevo!`;
+            }
+        }
+
+        function showReflectionMeta() {
+            document.getElementById('meta-feedback').classList.remove('hidden');
+        }
+
+        // Inicializar
+        updateNavigation();
+
+    </script>
+</body>
+</html>
